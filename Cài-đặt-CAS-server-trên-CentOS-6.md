@@ -88,8 +88,86 @@ service tomcat start
 ### Truy cập trình duyệt để kiểm tra.
 http://ip:8080
 
+# 4) Cài đặt CAS Server
+- Download  CAS Server 3.5.2 Release.zip  tại trang chủ https://www.apereo.org/cas/download
 
-# 4) Cài đặt và cấu hình OpenLdap
+- Thực hiện giải nén. 
+
+- Trong gói giải nén có file modules/cas-server-webapp-3.5.2.war đổi tên file này thành cas.war, upload file này lên thư mục: /usr/share/apache-tomcat-7.0.57/webapps
+
+- Khởi động lại tomcat
+```
+service tomcat restart
+```
+- Truy cập trang http://ip:8080/cas/login
+
+Nếu nhận được thông báo mầu đỏ:
+```
+Non-secure Connection
+
+You are currently accessing CAS over a non-secure connection. Single Sign On WILL NOT WORK. In order to have single sign on work, you MUST log in over HTTPS
+```
+### Khi đó cần cấu hình tiếp để sử dụng qua https.
+Chạy lệnh sau:
+```
+/usr/java/jdk1.7.0_75/bin/keytool -genkey -alias tomcat -keyalg RSA
+```
+Nhập các thông số tương tự như sau:
+```
+Enter keystore password: HXetjOy6TeSeVsS
+
+What is your first and last name?
+  [Unknown]:  VuThao
+What is the name of your organizational unit?
+  [Unknown]:  Vinades
+What is the name of your organization?
+  [Unknown]:  NukeViet
+What is the name of your City or Locality?
+  [Unknown]:  HaNoi
+What is the name of your State or Province?
+  [Unknown]:  ThanhXuan
+What is the two-letter country code for this unit?
+  [Unknown]:  vn
+Is CN=VuThao, OU=Vinades, O=NukeViet, L=HaNoi, ST=ThanhXuan, C=vn correct?
+  [no]:  y
+
+Enter key password for <tomcat>
+    (RETURN if same as keystore password):
+Re-enter new password:
+```
+Khi đó hệ điều hành sẽ sinh ra file  /root/.keystore
+
+### Sửa file server.xml
+```
+vi /usr/share/apache-tomcat-7.0.57/conf/server.xml
+```
+Tìm đến đoạn:
+```
+   <!--
+   <Connector port="8443" protocol="HTTP/1.1" SSLEnabled="true"
+              maxThreads="150" scheme="https" secure="true"
+              clientAuth="false" sslProtocol="TLS" />
+   -->
+```
+
+Sửa thành (Thay your-key-password bằng pass đã nhập lúc tạo ở phía trên: HXetjOy6TeSeVsS)
+```
+   <Connector port="8443" protocol="HTTP/1.1" SSLEnabled="true"
+              maxThreads="150" scheme="https" secure="true"
+              keystoreFile="/root/.keystore" keystorePass="your-key-password"
+              clientAuth="false" sslProtocol="TLS" />
+```
+
+### Mở cổng 8443 sau đó khởi động lại tomcat
+```
+iptables -I INPUT 1 -p tcp --dport 8443 -j ACCEPT
+service iptables save
+service iptables restart
+service tomcat restart
+```
+- Truy cập trang https://ip:8443/cas/login để kiểm tra
+
+# 5) Cài đặt và cấu hình OpenLdap
 
 ### Cài đặt OpenLdap
 Thực hiện cài đặt các gói openldap-servers, openldap-clients
