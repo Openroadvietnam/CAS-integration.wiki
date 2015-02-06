@@ -300,3 +300,20 @@ adding new entry "uid=admin,ou=People,dc=openroad,dc=vn"
 ```
 
 adding new entry "uid=test1,ou=People,dc=openroad,dc=vn"
+
+# 6) Tích hợp LDAP + CAS
+Để CAS có thể lấy được thông tin người dùng từ máy chủ LDAP ta cần tải thư viện hỗ trợ tại đường dẫn sau:
+
+http://mvnrepository.com/artifact/org.jasig.cas/cas-server-support-ldap 
+
+Chú ý: chọn lựa đúng phiên bản cas hỗ trợ và thực hiện download về và copy file (ở đây dùng phiên bản cas-3.5.2 nên ta download bản support tên cas-server-support-ldap-3.5.2.jar)
+
+Tưong tự tải file spring-ldap-core-1.3.2.RELEASE.jar từ địa chỉ: http://mvnrepository.com/artifact/org.springframework.ldap/spring-ldap-core/1.3.2.RELEASE
+
+Upload các file (cas-server-support-ldap-3.5.2.jar, spring-ldap-core-1.3.2.RELEASE.jar) lên thư mục của CAS server /usr/share/apache-tomcat-7.0.57/webapps/cas/WEB-INF/lib (đây là đường dẫn tùy thuộc trên máy từng người, dựa vào việc cài đặt apache-tomcat ở đâu)
+
+Tiếp tục ta cần chỉnh sửa một số ở file deployerConfigContext.xml tại đường dẫn /usr/share/apache-tomcat-7.0.57/webapps/cas/WEB-INF
+```
+vi /usr/share/apache-tomcat-7.0.57/webapps/cas/WEB-INF/deployerConfigContext.xml
+```
+
