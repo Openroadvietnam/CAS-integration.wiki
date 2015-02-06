@@ -89,7 +89,7 @@ service tomcat start
 http://ip:8080
 
 
-# 4) Cài đặt và cấu hình OpenLdap trên máy chủ CentOS
+# 4) Cài đặt và cấu hình OpenLdap
 
 ### Cài đặt OpenLdap
 Thực hiện cài đặt các gói openldap-servers, openldap-clients
@@ -106,7 +106,7 @@ Re-enter new password:
 {SSHA}5lPFVw19zeh7LT53hQH69znzj8TuBrLv
 ```
 
-### Chỉnh sửa file olcDatabase={2}bdb.ldif như sau:
+### Chỉnh sửa file olcDatabase={2}bdb.ldif
 ```
 [root]# cd /etc/openldap/slapd.d/cn\=config
 [root]# vi olcDatabase\=\{2\}bdb.ldif
@@ -131,7 +131,8 @@ olcAccess: {0}to attrs=userPassword by self write by dn.base="cn=Manager,dc=open
 olcAccess: {1}to * by dn.base="cn=Manager,dc=openroad,dc=vn" write by self write by * read
 ```
 
-### ­Tiếp theo cần chỉnh sửa file olcDatabase={1}monitor.ldif với trường olcAccess mặc định sẽ là dc=my-domain, dc=com cần chỉnh sửa để phù hợp với tên domain 
+### ­Sửa file olcDatabase={1}monitor.ldif
+ với trường olcAccess mặc định sẽ là dc=my-domain, dc=com cần chỉnh sửa để phù hợp với tên domain 
 
 ### Khởi động openldap:
 ```
