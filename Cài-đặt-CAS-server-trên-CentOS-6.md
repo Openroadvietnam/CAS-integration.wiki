@@ -133,6 +133,9 @@ olcAccess: {1}to * by dn.base="cn=Manager,dc=openroad,dc=vn" write by self write
 
 ### ­Sửa file olcDatabase={1}monitor.ldif
  với trường olcAccess mặc định sẽ là dc=my-domain, dc=com cần chỉnh sửa để phù hợp với tên domain 
+```
+vi olcDatabase={1}monitor.ldif
+```
 
 ### Khởi động openldap:
 ```
@@ -151,3 +154,71 @@ iptables -I INPUT 1 -p tcp --dport 389 -j ACCEPT
 service iptables save
 service iptables restart
 ```
+### Cài đặt  LDAP tree
+
+ở đây tạo một file tên là openroad.ldif với nội dung như sau:
+```
+dn: dc=openroad,dc=vn
+objectClass: dcObject
+objectClass: organization
+dc: openroad
+o : openroad
+```
+Để thêm vào cây thư mục LDAP sử dụng command sau:
+```
+ldapadd -f openroad.ldif  -D cn=Manager,dc=openroad,dc=vn  -w 123456
+```
+Nếu thêm thành công hệ thống trả về: 
+```
+“adding new entry "dc=openroad,dc=vn" “
+```
+
+Tiếp theo thêm 2 ou là PeoPle và Groups bằng các tạo các file tương tự như group.ldif
+```
+dn: ou=People,dc=openroad,dc=vn
+ou: People
+objectClass: top
+objectClass: organizationalUnit
+
+dn: ou=Group,dc=openroad,dc=vn
+ou: Group
+objectClass: top
+objectClass: organizationalUnit
+```
+
+Thực hiện lệnh add tương tự và có kết quả trả về như sau là đã thêm thành công
+```
+ldapadd -f group.ldif -D cn=manager,dc=openroad,dc=vn -w 123456
+adding new entry "ou=People,dc=openroad,dc=vn"
+adding new entry "ou=Group,dc=openroad,dc=vn"
+```
+Tạo user tương tự trên ta tạo file user.ldif với nội dung sau:
+```
+dn: uid=admin,ou=People,dc=openroad,dc=vn
+cn: admin
+mail: admin@openroad.vn
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: top
+sn: Admin
+uid: admin
+userPassword: userpassword
+
+dn: uid=test1,ou=People,dc=openroad,dc=vn
+cn: test1
+displayName: Test1
+mail: test1@openroad.vn
+objectClass: inetOrgPerson
+objectClass: top
+userPassword: $123456
+sn: test1
+uid: test1
+```
+Thêm vào và kết quả trả về như sau:
+
+```
+ldapadd -f user.ldif -D cn=manager,dc=openroad,dc=vn -w 123456
+adding new entry "uid=admin,ou=People,dc=openroad,dc=vn"
+```
+
+adding new entry "uid=test1,ou=People,dc=openroad,dc=vn"
