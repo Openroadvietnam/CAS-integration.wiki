@@ -88,3 +88,65 @@ service tomcat start
 ### Truy cập trình duyệt để kiểm tra.
 http://ip:8080
 
+
+# 4) Cài đặt và cấu hình OpenLdap trên máy chủ CentOS
+
+### Cài đặt OpenLdap
+Thực hiện cài đặt các gói openldap-servers, openldap-clients
+```
+yum -y install openldap openldap-clients openldap-servers
+```
+
+### Cấu hình OpenLdap
+Sử dụng lệnh slappasswd để sinh ra password dạng băm dùng để đăng nhập vào tài khoản quản trị OpenLDAP (ở đây sử dụng password là 123456). Copy lại password đã được băm này.
+```
+# slappasswd
+New password:
+Re-enter new password:
+{SSHA}5lPFVw19zeh7LT53hQH69znzj8TuBrLv
+```
+
+### Chỉnh sửa file olcDatabase={2}bdb.ldif như sau:
+```
+[root]# cd /etc/openldap/slapd.d/cn\=config
+[root]# vi olcDatabase\=\{2\}bdb.ldif
+```
+Nếu thuộc tính olcRootPW không tồn tại, tạo ra nó. Sau đó thiết lập giá trị là băm bạn tạo ra từ slappasswd. Ví dụ:
+```
+olcRootPW: {SSHA}5lPFVw19zeh7LT53hQH69znzj8TuBrLv
+```
+
+Tìm hai dòng sau
+```
+olcSuffix: dc=my-domain,dc=com
+...
+olcRootDN: cn=Manager,dc=my-domain,dc=com
+```
+Sửa lại trường olcSuffix, olcRootDN cho đúng với tên miền đã định trước (ở đây là dc=openroad, dc =vn đối với tên miền là openroad.vn)
+
+Thêm hai dòng sau vào cuối file để giới hạn người xem các hash mật khẩu của người dùng khác.
+
+```
+olcAccess: {0}to attrs=userPassword by self write by dn.base="cn=Manager,dc=openroad,dc=vn" write by anonymous auth by * none
+olcAccess: {1}to * by dn.base="cn=Manager,dc=openroad,dc=vn" write by self write by * read
+```
+
+### ­Tiếp theo cần chỉnh sửa file olcDatabase={1}monitor.ldif với trường olcAccess mặc định sẽ là dc=my-domain, dc=com cần chỉnh sửa để phù hợp với tên domain 
+
+### Khởi động openldap:
+```
+service slapd start
+```
+### Để khởi động openldap cùng hệ thống sử dụng lệnh:
+```
+chkconfig slapd on
+chkconfig --add slapd
+chkconfig --level 234 slapd on
+```
+
+### Mở cổng 389 đẻ bên ngoài có thể truy cập vào LDAP
+```
+iptables -I INPUT 1 -p tcp --dport 389 -j ACCEPT
+service iptables save
+service iptables restart
+```
