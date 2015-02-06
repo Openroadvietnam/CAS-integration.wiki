@@ -317,3 +317,47 @@ Tiếp tục ta cần chỉnh sửa một số ở file deployerConfigContext.xm
 vi /usr/share/apache-tomcat-7.0.57/webapps/cas/WEB-INF/deployerConfigContext.xml
 ```
 
+Khỏi đông
+Tìm đến đoạn
+```
+<bean 
+					class="org.jasig.cas.authentication.handler.support.SimpleTestUsernamePasswordAuthenticationHandler" />
+
+```
+Thay bằng đoạn:
+```
+			<bean class="org.jasig.cas.adaptors.ldap.FastBindLdapAuthenticationHandler">
+				<property name="filter" value="uid=%u,ou=people,dc=openroad,dc=vn" />
+				<property name="contextSource" ref="contextSource" />
+			</bean>
+```
+
+Tìm đến dòng cuối cùng
+```
+</beans>
+```
+Thêm lên trên đoạn sau:
+```
+<bean id="contextSource" class="org.springframework.ldap.core.support.LdapContextSource">
+  <property name="anonymousReadOnly" value="true" />
+  <property name="pooled" value="true"/>
+  <property name="userDn" value="cn=Manager,dc=openroad,dc=vn"/>
+  <property name="password" value="123456"/>
+ <property name="urls"> 
+                  <list> 
+	 		<value>ldap://127.0.0.1:389</value>
+                  </list> 
+ </property>
+  <property name="baseEnvironmentProperties">
+    <map>
+      <entry key="java.naming.security.authentication" value="simple" />
+    </map>
+  </property>
+</bean>
+```
+
+### Khởi động lại tomcat
+```
+service tomcat restart
+```
+- Truy cập trang https://ip:8443/cas/login để kiểm tra bằng tài khoản đã tạo bằng LDAP
